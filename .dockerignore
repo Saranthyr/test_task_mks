@@ -1,0 +1,9 @@
+.venv
+__pycache__/
+*.pyc
+.git
+.vscode
+docker/python/__pycache__/
+docker/python/.pytest_cache
+*.log
+**/.DS_Store

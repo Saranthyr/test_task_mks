@@ -1,0 +1,46 @@
+[project]
+name = "test-task"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Saranthyr",email = "41912731+Saranthyr@users.noreply.github.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12, <4.0"
+dependencies = [
+    "fastapi[standart] (>=0.122.0,<0.123.0)",
+    "sqlalchemy (>=2.0.44,<3.0.0)",
+    "alembic (>=1.17.2,<2.0.0)",
+    "aio-pika (>=9.5.8,<10.0.0)",
+    "pytest (>=9.0.1,<10.0.0)",
+    "ruff (>=0.14.6,<0.15.0)",
+    "psycopg (>=3.2.13,<4.0.0)",
+    "uvicorn[standart] (>=0.38.0,<0.39.0)",
+    "python-multipart (>=0.0.20,<0.0.21)",
+    "pendulum (>=3.1.0,<4.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "test-task"
+version = "0.1.0"
+description = ""
+authors = ["Saranthyr"]
+readme = "README.md"
+package-mode = false
+
+
+[tool.poetry.dependencies]
+python = ">=3.12,<4.0"
+fastapi = {version=">=0.122.0,<0.123.0", extras=["standart"]}
+sqlalchemy = ">=2.0.44,<3.0.0"
+alembic = ">=1.17.2,<2.0.0"
+aio-pika = ">=9.5.8,<10.0.0"
+pytest = ">=9.0.1,<10.0.0"
+ruff = ">=0.14.6,<0.15.0"
+psycopg = ">=3.2.13,<4.0.0"
+uvicorn = {version=">=0.38.0, <0.39.0", extras=["standart"]}

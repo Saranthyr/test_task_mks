@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:15.15
+    restart: unless-stopped
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+    ports:
+      - 5433:5432
+    networks:
+      - main
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  broker:
+    image: rabbitmq:4.2.1-management-alpine
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin
+    ports:
+      - 8080:15672
+    networks:
+      - main
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/python/Dockerfile
+      target: migrations
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["alembic", "-c", "/app/alembic.ini", "upgrade", "head"]
+    networks: [main]
+    restart: "no"
+
+  python:
+    build: 
+      context: .
+      dockerfile: docker/python/Dockerfile
+      target: api
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    ports:
+      - 5000:5000
+    networks:
+      - main
+    command:
+      ["uvicorn", "main:app", "--port", "5000", "--host", "0.0.0.0"]
+
+      
+networks:
+  main:
+    driver: bridge
+
+volumes:
+  pgdata:
