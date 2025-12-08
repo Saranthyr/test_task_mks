@@ -29,9 +29,7 @@ async def get_tasks(
 
 
 @tasks_router.delete("/{task_id}")
-async def cancel_task(
-    task_id: UUID, service: TaskService = Depends(get_task_service)
-):
+async def cancel_task(task_id: UUID, service: TaskService = Depends(get_task_service)):
     res = await service.cancel_task(task_id=task_id)
     return {"message": res}
 

@@ -27,12 +27,14 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:${PATH}"
 COPY app/ .
+COPY .env .
 
 FROM python:3.12.12 as handler
 WORKDIR /handler
 COPY --from=builder /app/.venv /handler/.venv
 ENV PATH="/handler/.venv/bin:${PATH}"
 COPY task_handler/ .
+COPY .env .
 
 FROM python:3.12.12 as tests
 WORKDIR /workspace

@@ -5,13 +5,20 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy import case, Case, literal, func
 
-from schemas.additional_schemas import PriorityEnum, StatusEnum, SortingDirectionEnum, SortingKeyEnum
+from schemas.additional_schemas import (
+    PriorityEnum,
+    StatusEnum,
+    SortingDirectionEnum,
+    SortingKeyEnum,
+)
+
 
 class TaskCreateModel(BaseModel):
     name: str
     description: Optional[str] = None
     priority: PriorityEnum = Field(...)
-    
+
+
 class TaskSearchModel(BaseModel):
     name: Optional[str] = None
     status: Optional[StatusEnum] = None
@@ -22,4 +29,3 @@ class TaskSearchModel(BaseModel):
     sort_dir: SortingDirectionEnum = Field(...)
     per_page: int = Field(gt=0)
     page: int = Field(gt=0)
-    

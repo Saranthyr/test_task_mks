@@ -62,10 +62,8 @@ class TaskService:
 
     async def get_task_status(self, *, task_id: UUID):
         return await self._tasks_repo.read_status(id=task_id)
-    
-    async def read_task(
-        self, *, task_id: UUID
-    ):
+
+    async def read_task(self, *, task_id: UUID):
         return await self._tasks_repo.read(id=task_id)
 
 
@@ -75,7 +73,9 @@ async def get_task_service(
     channel: RobustChannel = Depends(rmq_conn),
 ) -> TaskService:
     tasks_repo = TaskRepository(session=session)
-    messages_repo = MessageRepository(channel=channel, max_priority=len(PRIORITY_ID.keys()))
+    messages_repo = MessageRepository(
+        channel=channel, max_priority=len(PRIORITY_ID.keys())
+    )
     return TaskService(
         tasks_repo=tasks_repo,
         messages_repo=messages_repo,

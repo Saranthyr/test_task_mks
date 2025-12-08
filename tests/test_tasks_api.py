@@ -12,7 +12,9 @@ HTTP_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
 async def test_create_and_get_info_status():
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=HTTP_TIMEOUT) as client:
         try:
-            resp = await client.post("/v1/tasks/", params={"name": "task1", "priority": "HIGH"})
+            resp = await client.post(
+                "/v1/tasks/", params={"name": "task1", "priority": "HIGH"}
+            )
             assert resp.status_code == 200
             task_id = UUID(resp.json()["message"])
 
@@ -28,7 +30,12 @@ async def test_list_tasks_status():
         try:
             resp = await client.get(
                 "/v1/tasks/",
-                params={"sort_by": "created_at", "sort_dir": "asc", "per_page": 10, "page": 1},
+                params={
+                    "sort_by": "created_at",
+                    "sort_dir": "asc",
+                    "per_page": 10,
+                    "page": 1,
+                },
             )
             assert resp.status_code == 200
         except httpx.TimeoutException as exc:
@@ -39,7 +46,9 @@ async def test_list_tasks_status():
 async def test_cancel_task_status():
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=HTTP_TIMEOUT) as client:
         try:
-            create = await client.post("/v1/tasks/", params={"name": "task2", "priority": "HIGH"})
+            create = await client.post(
+                "/v1/tasks/", params={"name": "task2", "priority": "HIGH"}
+            )
             assert create.status_code == 200
             task_id = UUID(create.json()["message"])
 
@@ -53,7 +62,9 @@ async def test_cancel_task_status():
 async def test_get_status_endpoint_status():
     async with httpx.AsyncClient(base_url=API_BASE_URL, timeout=HTTP_TIMEOUT) as client:
         try:
-            create = await client.post("/v1/tasks/", params={"name": "task3", "priority": "HIGH"})
+            create = await client.post(
+                "/v1/tasks/", params={"name": "task3", "priority": "HIGH"}
+            )
             assert create.status_code == 200
             task_id = UUID(create.json()["message"])
 

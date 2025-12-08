@@ -9,7 +9,7 @@ class MessageRepository:
     def __init__(self, *, channel: RobustChannel, max_priority: int) -> None:
         self._channel = channel
         self._max_priority = max_priority
-        
+
     async def consume(
         self,
         *,

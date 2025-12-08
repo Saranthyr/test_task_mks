@@ -1,20 +1,17 @@
 import asyncio
 import json
-import logging
 import random
 from uuid import UUID
 
 from aio_pika.abc import AbstractIncomingMessage
 import pendulum
+from dotenv import load_dotenv
 
 from repositories.db.connection import get_session_scope
 from repositories.db.tasks import TaskRepository
 from repositories.rmq.connections import rmq_conn
 from repositories.rmq.message import MessageRepository
 from schemas.additional_schemas import PRIORITY, STATUS
-
-logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s %(message)s")
-logger = logging.getLogger("task_worker")
 
 
 async def _handle_task(task_id: UUID) -> None:
@@ -23,10 +20,7 @@ async def _handle_task(task_id: UUID) -> None:
         current_status = await repo.read_status(id=task_id)
 
         if current_status not in ("PENDING",):
-            logger.info("Skip task %s with status %s", task_id, current_status)
             return
-
-        logger.info("Start task %s", task_id)
 
         await repo.update(
             id=task_id,
@@ -49,7 +43,6 @@ async def _handle_task(task_id: UUID) -> None:
                 },
             )
         except Exception as exc:  # noqa: BLE001
-            logger.exception("Task %s failed", task_id)
             await repo.update(
                 id=task_id,
                 values={
@@ -60,17 +53,13 @@ async def _handle_task(task_id: UUID) -> None:
             )
             return
 
-        logger.info("Task %s completed", task_id)
-
 
 async def process_message(message: AbstractIncomingMessage):
     async with message.process():
         body = message.body.decode()
-        logger.info("Received message body: %s", body)
         try:
             task_id = UUID(json.loads(body)["task_id"])
         except Exception as exc:  # noqa: BLE001
-            logger.exception("Failed to parse message body: %s", body)
             return
         await _handle_task(task_id)
 
@@ -83,4 +72,5 @@ async def main():
 
 
 if __name__ == "__main__":
+    load_dotenv()
     asyncio.run(main())

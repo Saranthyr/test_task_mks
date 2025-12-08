@@ -10,7 +10,8 @@ class PriorityEnum(str, Enum):
     HIGH = "HIGH"
     MEDIUM = "MEDIUM"
     LOW = "LOW"
-    
+
+
 class StatusEnum(str, Enum):
     NEW = "NEW"
     PENDING = "PENDING"
@@ -19,10 +20,12 @@ class StatusEnum(str, Enum):
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"
 
+
 class SortingDirectionEnum(str, Enum):
     asc = "asc"
     desc = "desc"
-    
+
+
 class SortingKeyEnum(str, Enum):
     status = "status"
     priority = "priority"
@@ -30,6 +33,7 @@ class SortingKeyEnum(str, Enum):
     finished_at = "finished_at"
     result = "result"
     exceptions = "exceptions"
+
 
 STATUS = {
     StatusEnum.NEW.value: 1,
@@ -44,4 +48,4 @@ PRIORITY = {
     PriorityEnum.HIGH.value: 1,
     PriorityEnum.MEDIUM.value: 2,
     PriorityEnum.LOW.value: 3,
-}    
+}
