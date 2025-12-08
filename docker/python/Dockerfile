@@ -17,8 +17,8 @@ FROM python:3.12.12 AS migrations
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:${PATH}"
-COPY alembic.ini .
-COPY /app/models.py .
+COPY pyproject.toml alembic.ini ./
+COPY /app/schemas/models.py .
 COPY migrations/ /app/migrations
 
 
@@ -27,3 +27,23 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:${PATH}"
 COPY app/ .
+
+FROM python:3.12.12 as handler
+WORKDIR /handler
+COPY --from=builder /app/.venv /handler/.venv
+ENV PATH="/handler/.venv/bin:${PATH}"
+COPY task_handler/ .
+
+FROM python:3.12.12 as tests
+WORKDIR /workspace
+COPY --from=builder /app/.venv /workspace/.venv
+ENV PATH="/workspace/.venv/bin:${PATH}"
+COPY tests/ tests/
+COPY ./run_tests.sh ./run_tests.sh
+COPY app/ app/
+COPY task_handler/ task_handler/
+COPY pyproject.toml pyproject.toml
+RUN test -x /workspace/.venv/bin/python && /workspace/.venv/bin/python -m pip --version
+RUN chmod +x /workspace/run_tests.sh
+ENV API_BASE_URL="http://python:5000/api"
+ENV PYTHONPATH="/workspace/app:/workspace/task_handler:/workspace"

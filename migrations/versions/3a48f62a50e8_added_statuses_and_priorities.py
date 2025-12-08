@@ -37,9 +37,9 @@ def upgrade() -> None:
     op.bulk_insert(
         priorities_table,
         [
-            {"id": 1, "name": "HIGH"},
+            {"id": 3, "name": "HIGH"},
             {"id": 2, "name": "MEDIUM"},
-            {"id": 3, "name": "LOW"},
+            {"id": 1, "name": "LOW"},
         ],
     )
 

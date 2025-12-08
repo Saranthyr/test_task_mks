@@ -57,7 +57,44 @@ services:
     command:
       ["uvicorn", "main:app", "--port", "5000", "--host", "0.0.0.0"]
 
+  handler:
+    build: 
+      context: .
+      dockerfile: docker/python/Dockerfile
+      target: handler
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - main
+    command:
+      ["python", "worker.py"]
+
+  tests:
+    build: 
+      context: .
+      dockerfile: docker/python/Dockerfile
+      target: tests
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      python:
+        condition: service_started
+      handler:
+        condition: service_started
+    restart: "no"
+    networks:
+      - main
+    command:
+      ["/workspace/run_tests.sh"]
+    working_dir: /workspace
       
+  
 networks:
   main:
     driver: bridge
